@@ -1,0 +1,167 @@
+# =================================================================
+#            MASTER CONFIGURATION FOR PROTEIN ANALYSIS WORKFLOW
+# =================================================================
+# This file controls all paths, parameters, and settings for the
+# entire analysis pipeline.
+
+# --- Core Paths and Directories ---
+# The root directory containing the original PDB trajectory files.
+pdb_input_directory: "/home/jsimms/linux/agent-toolsv2/combined/pdba_pdbb_030step"
+
+# The main directory where all analysis output will be saved.
+output_root_directory: "/home/jsimms/linux/agent-toolsv2/combined/analysis_output"
+
+# The reference PDB file for alignment purposes in the cavity analysis.
+# This path should point to a file that will exist after the cleaning and SCWRL steps.
+# The workflow will automatically update this path to point to the correct file.
+align_ref_pdb: "file00000_cleaned_scwrl.pdb" # This will be relative to the scwrl_pdbs directory
+
+# --- Directory Names for Intermediate Steps ---
+# These directories will be created inside the output_root_directory.
+cleaned_pdb_dir_name: "cleaned_pdbs"
+scwrl_output_dir_name: "scwrl_pdbs"
+cavity_analysis_dir_name: "cavity_analysis_results"
+interaction_analysis_dir_name: "interaction_analysis_results"
+dynamic_interaction_dir_name: "dynamic_interaction_results"
+trajectory_analysis_dir_name: "trajectory_analysis_results"
+contact_map_analysis_dir_name: "contact_map_results"
+secondary_structure_analysis_dir_name: "secondary_structure_results"
+
+# --- Parameters for Secondary Structure Analysis ---
+secondary_structure_analysis:
+  parallel_jobs: 6 # Number of parallel processes for secondary structure analysis
+dielectric_analysis_dir_name: "dielectric_analysis_results"
+
+# --- Parameters for Dielectric Analysis ---
+dielectric_analysis:
+  dielectric_sd_threshold: 0.5 # Standard deviation threshold for highlighting residues
+
+#number of parallel jobs
+  parallel_jobs: 6 # Number of parallel processes for dielectric analysis
+
+
+# --- Run Identifier ---
+# A prefix for the main analysis run directory created within output_root_directory.
+run_prefix: "protein_dynamics_run"
+
+# --- Filename Patterns ---
+# Used to identify the PDB files in the input directory.
+pdb_prefix: "file"
+pdb_suffix: ".pdb"
+
+# --- External Tool Paths ---
+# Full path to the python script for preparing receptors for AutoDock.
+prepare_script: "/home/jsimms/bin/mgltools_x86_64Linux2_1.5.7/MGLToolsPckgs/AutoDockTools/Utilities24/prepare_receptor4.py"
+# Full path to the autosite executable.
+autosite_exec: "/home/jsimms/bin/ADFRsuite_x86_64Linux_1.0/bin/autosite"
+# Full path to the Scwrl4 executable.
+scwrl_executable: "/home/jsimms/bin/scwrl4/Scwrl4" # IMPORTANT: Please update this path
+
+# --- Parameters for SCWRL Analysis ---
+scwrl_analysis:
+  parallel_jobs: 6 # Number of parallel processes for SCWRL refinement
+# Full path to the PROSS executable.
+pross_executable: "/home/jsimms/bin/pross/PROSS.p3.py"
+# Full path to the protDielectric executable.
+prot_dielectric_executable: "/home/jsimms/bin/protcad-master/bin/protDielectric"
+# Full path to the pythonsh executable for ADFRsuite.
+pythonsh_executable: "/home/jsimms/bin/ADFRsuite_x86_64Linux_1.0/bin/pythonsh"
+
+
+# --- Parameters for PDB Cleaning (clean-pdb-tool) ---
+# If true, removes the chain identifier from ATOM/HETATM records.
+remove_chain_id: true
+
+# --- Parameters for Cleaning Analysis ---
+cleaning_analysis:
+  parallel_jobs: 6 # Number of parallel processes for PDB cleaning
+
+# --- Parameters for Cavity Analysis (cavity-analyser) ---
+cavity_analysis:
+  contact_distance: 3.0
+  parallel_jobs: 6
+  tracking_max_distance: 3.0
+  volume_penalty_weight: 0.01
+  stitching_jaccard_threshold: 0.6
+  stitching_max_frame_gap: 5
+  analysis_min_lifespan: 10
+  analysis_min_volume: 20.0
+  smoothing_window_size: 3
+  sasa_probe_radius: 1.4
+  outlier_removal_window: 1
+  event_min_absolute_volume: 3000.0
+  event_min_relative_change: 0.5
+  event_min_residue_turnover: 10
+  event_min_duration: 3
+
+# --- Parameters for Interaction Analysis (interaction-analyser) ---
+interaction_analysis:
+  hydrogen_bond:
+    dist_cutoff: 3.5
+    angle_cutoff: 120
+  water_mediated_hydrogen_bond:
+    dist_cutoff: 3.5
+    angle_cutoff: 120
+  salt_bridge:
+    dist_cutoff: 4.0
+  pi_pi:
+    dist_cutoff: 6.0
+    angle_parallel_cutoff: 30
+    angle_t_shape_cutoff: 30
+  pi_cation:
+    dist_cutoff: 5.0
+  pi_anion:
+    dist_cutoff: 5.0
+  hydrophobic:
+    dist_cutoff: 4.0
+
+# --- Parameters for Dynamic Interaction Analysis ---
+dynamic_interaction_analysis: {}
+  
+# --- Parameters for Contact Map Analysis ---
+contact_map_analysis:
+  contact_distance_cutoff: 8.0 # Default for CA-CA contacts
+  contact_type: "SC" # Can be "CA" or "SC" for Sidechain Centroid
+  line_of_sight_filter: true
+  occlusion_radius: 2.0
+  parallel_jobs: 6 # Number of parallel processes for contact map analysis
+  cutoffs:
+    salt_bridge: {strong: 4.0, weak: 5.5}
+    pi_stacking: {strong: 4.5, weak: 5.5}
+    hydrogen_bond: {strong: 3.5, weak: 4.5}
+    hydrophobic: {strong: 4.0, weak: 5.0}
+    vdw: {strong: 3.8, weak: 4.5}
+
+trajectory_analysis:
+  window: 10
+  step: 2
+  z_score: 2.0
+  top_n: 10
+  regionA: ""
+  regionB: ""
+  output_prefix: "trajectory_analysis_output"
+  suggest_regions: true
+  run_pca: true
+  plots_subdir_name: "plots"
+  data_subdir_name: "data"
+  summary_subdir_name: "summary"
+
+# =================================================================
+#                  WORKFLOW EXECUTION CONTROL
+# =================================================================
+# Use these flags to run the workflow up to a certain point.
+# For example, to only run the cleaning and SCWRL steps, set
+# run_cavity_analysis to false.
+workflow_control:
+  run_cleaning: true
+  run_scwrl: true
+  run_cavity_analysis: true
+  run_interaction_analysis: true
+  run_dynamic_interaction_analysis: true
+  run_trajectory_analysis: true
+  run_contact_map_analysis: true
+  run_contact_map_summary: true
+  run_secondary_structure_analysis: true
+  run_dielectric_analysis: true
+  run_dielectric_summary: true
+
